@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.careplatform.platform.student.mapper.SysStudentCreditMapper">
+    
+    <resultMap type="SysStudentCredit" id="SysStudentCreditResult">
+        <result property="creditId"    column="credit_id"    />
+        <result property="userId"    column="user_id"    />
+        <result property="totalCredit"    column="total_credit"    />
+        <result property="themeCredit"    column="theme_credit"    />
+        <result property="cultureCredit"    column="culture_credit"    />
+        <result property="innovationCredit"    column="innovation_credit"    />
+        <result property="practiceCredit"    column="practice_credit"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectSysStudentCreditVo">
+        select credit_id, user_id, total_credit, theme_credit, culture_credit, innovation_credit, practice_credit, update_time from sys_student_credit
+    </sql>
+
+    <select id="selectSysStudentCreditList" parameterType="SysStudentCredit" resultMap="SysStudentCreditResult">
+        <include refid="selectSysStudentCreditVo"/>
+        <where>  
+            <if test="userId != null "> and user_id = #{userId}</if>
+            <if test="totalCredit != null "> and total_credit = #{totalCredit}</if>
+            <if test="themeCredit != null "> and theme_credit = #{themeCredit}</if>
+            <if test="cultureCredit != null "> and culture_credit = #{cultureCredit}</if>
+            <if test="innovationCredit != null "> and innovation_credit = #{innovationCredit}</if>
+            <if test="practiceCredit != null "> and practice_credit = #{practiceCredit}</if>
+        </where>
+    </select>
+    
+    <select id="selectSysStudentCreditByCreditId" parameterType="Long" resultMap="SysStudentCreditResult">
+        <include refid="selectSysStudentCreditVo"/>
+        where credit_id = #{creditId}
+    </select>
+
+    <insert id="insertSysStudentCredit" parameterType="SysStudentCredit" useGeneratedKeys="true" keyProperty="creditId">
+        insert into sys_student_credit (user_id) values (#{userId})
+    </insert>
+
+    <!-- 添加学分 -->
+    <update id="updateSysStudentCredit" parameterType="SysStudentCredit">
+        update sys_student_credit
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="totalCredit != null">total_credit = #{totalCredit},</if>
+            <if test="themeCredit != null">theme_credit = #{themeCredit},</if>
+            <if test="cultureCredit != null">culture_credit = #{cultureCredit},</if>
+            <if test="innovationCredit != null">innovation_credit = #{innovationCredit},</if>
+            <if test="practiceCredit != null">practice_credit = #{practiceCredit},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where credit_id = #{creditId}
+    </update>
+
+    <!-- 增量添加学分 -->
+    <update id="addCredit">
+        UPDATE sys_student_credit
+        SET
+        total_credit = total_credit + #{credit},
+        <choose>
+            <when test="activityType == 1">
+                theme_credit = theme_credit + #{credit}
+            </when>
+            <when test="activityType == 2">
+                culture_credit = culture_credit + #{credit}
+            </when>
+            <when test="activityType == 3">
+                innovation_credit = innovation_credit + #{credit}
+            </when>
+            <when test="activityType == 4">
+                practice_credit = practice_credit + #{credit}
+            </when>
+        </choose>,
+        update_time = NOW()
+        WHERE user_id = #{userId}
+    </update>
+
+    <delete id="deleteSysStudentCreditByCreditId" parameterType="Long">
+        delete from sys_student_credit where credit_id = #{creditId}
+    </delete>
+
+    <delete id="deleteSysStudentCreditByCreditIds" parameterType="String">
+        delete from sys_student_credit where credit_id in 
+        <foreach item="creditId" collection="array" open="(" separator="," close=")">
+            #{creditId}
+        </foreach>
+    </delete>
+
+    <!-- 扣除信誉积分 -->
+    <update id="deductReputation">
+        UPDATE sys_student_credit
+        SET reputation_score = reputation_score - #{score},
+            update_time = NOW()
+        WHERE user_id = #{userId}
+          AND reputation_score >= #{score}
+    </update>
+</mapper>

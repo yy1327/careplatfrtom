@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.careplatform.platform.student.mapper.SysCreditDetailMapper">
+    
+    <resultMap type="SysCreditDetail" id="SysCreditDetailResult">
+        <result property="detailId"    column="detail_id"    />
+        <result property="userId"    column="user_id"    />
+        <result property="activityId"    column="activity_id"    />
+        <result property="activityType"    column="activity_type"    />
+        <result property="creditValue"    column="credit_value"    />
+        <result property="createTime"    column="create_time"    />
+    </resultMap>
+
+    <sql id="selectSysCreditDetailVo">
+        select detail_id, user_id, activity_id, activity_type, credit_value, create_time from sys_credit_detail
+    </sql>
+
+    <select id="selectSysCreditDetailList" parameterType="SysCreditDetail" resultMap="SysCreditDetailResult">
+        <include refid="selectSysCreditDetailVo"/>
+        <where>  
+            <if test="userId != null "> and student_id = #{userId}</if>
+            <if test="activityId != null "> and activity_id = #{activityId}</if>
+            <if test="activityType != null "> and activity_type = #{activityType}</if>
+            <if test="creditValue != null "> and credit_value = #{creditValue}</if>
+        </where>
+    </select>
+    
+    <select id="selectSysCreditDetailByDetailId" parameterType="Long" resultMap="SysCreditDetailResult">
+        <include refid="selectSysCreditDetailVo"/>
+        where detail_id = #{detailId}
+    </select>
+
+    <insert id="insertSysCreditDetail" parameterType="SysCreditDetail" useGeneratedKeys="true" keyProperty="detailId">
+        insert into sys_credit_detail
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="userId != null">user_id,</if>
+            <if test="activityId != null">activity_id,</if>
+            <if test="activityType != null">activity_type,</if>
+            <if test="creditValue != null">credit_value,</if>
+            <if test="createTime != null">create_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="userId != null">#{userId},</if>
+            <if test="activityId != null">#{activityId},</if>
+            <if test="activityType != null">#{activityType},</if>
+            <if test="creditValue != null">#{creditValue},</if>
+            <if test="createTime != null">#{createTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateSysCreditDetail" parameterType="SysCreditDetail">
+        update sys_credit_detail
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="activityId != null">activity_id = #{activityId},</if>
+            <if test="activityType != null">activity_type = #{activityType},</if>
+            <if test="creditValue != null">credit_value = #{creditValue},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+        </trim>
+        where detail_id = #{detailId}
+    </update>
+
+    <delete id="deleteSysCreditDetailByDetailId" parameterType="Long">
+        delete from sys_credit_detail where detail_id = #{detailId}
+    </delete>
+
+    <delete id="deleteSysCreditDetailByDetailIds" parameterType="String">
+        delete from sys_credit_detail where detail_id in 
+        <foreach item="detailId" collection="array" open="(" separator="," close=")">
+            #{detailId}
+        </foreach>
+    </delete>
+</mapper>

@@ -1,0 +1,388 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.careplatform.platform.activity.mapper.SysActivityMapper">
+    
+    <resultMap type="SysActivity" id="SysActivityResult">
+        <result property="activityId"    column="activity_id"    />
+        <result property="activityName"    column="activity_name"    />
+        <result property="activityType"    column="activity_type"    />
+        <result property="creditValue"    column="credit_value"    />
+        <result property="creatorId"    column="creator_id"    />
+        <result property="description"    column="description"    />
+        <result property="enrollStart"    column="enroll_start"    />
+        <result property="enrollEnd"    column="enroll_end"    />
+        <result property="activityTime"    column="activity_time"    />
+        <result property="activityEnd" column="activity_end"        />
+        <result property="location"    column="location"    />
+        <result property="maxPeople"    column="max_people"    />
+        <result property="enrolledCount"    column="enrolled_count"    />
+        <result property="status"    column="status"    />
+        <result property="imagePath"    column="image_path"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="auditReason" column="audit_reason"    />
+        <result property="auditorId"    column="auditor_id"     />
+        <result property="creditSettled" column="credit_settled" />
+    </resultMap>
+
+    <resultMap type="SysActivityVO" id="SysActivityVOResult">
+        <result property="activityId"    column="activity_id"    />
+        <result property="activityName"    column="activity_name"    />
+        <result property="activityType"    column="activity_type"    />
+        <result property="creditValue"    column="credit_value"    />
+        <result property="creatorId"    column="creator_id"    />
+        <result property="description"    column="description"    />
+        <result property="enrollStart"    column="enroll_start"    />
+        <result property="enrollEnd"    column="enroll_end"    />
+        <result property="activityTime"    column="activity_time"    />
+        <result property="activityEnd" column="activity_end"        />
+        <result property="location"    column="location"    />
+        <result property="maxPeople"    column="max_people"    />
+        <result property="enrolledCount"    column="enrolled_count"    />
+        <result property="status"    column="status"    />
+        <result property="imagePath"    column="image_path"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="nickName" column="nick_name"  />
+        <result property="auditReason" column="audit_reason"    />
+        <result property="auditorId"    column="auditor_id"     />
+        <result property="creditSettled" column="credit_settled" />
+    </resultMap>
+
+    <resultMap type="SysActivityEnrollVO" id="SysActivityEnrollResult">
+        <result property="activityId"    column="activity_id"    />
+        <result property="activityName"    column="activity_name"    />
+        <result property="activityType"    column="activity_type"    />
+        <result property="creditValue"    column="credit_value"    />
+        <result property="creatorId"    column="creator_id"    />
+        <result property="description"    column="description"    />
+        <result property="enrollStart"    column="enroll_start"    />
+        <result property="enrollEnd"    column="enroll_end"    />
+        <result property="activityTime"    column="activity_time"    />
+        <result property="activityEnd" column="activity_end"        />
+        <result property="location"    column="location"    />
+        <result property="maxPeople"    column="max_people"    />
+        <result property="enrolledCount"    column="enrolled_count"    />
+        <result property="status"    column="status"    />
+        <result property="imagePath"    column="image_path"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="enrollId"    column="enroll_id"    />
+        <result property="participationStatus" column="participation_status"  />
+        <result property="userId" column="user_id"  />
+        <result property="nickName" column="nick_name"  />
+    </resultMap>
+
+    <sql id="selectSysActivityVo">
+        select activity_id, activity_name, activity_type, credit_value, creator_id, description, enroll_start, enroll_end, activity_time, activity_end, location, max_people, enrolled_count, status, image_path, create_time, update_time, audit_reason, auditor_id, credit_settled from sys_activity
+    </sql>
+
+    <select id="selectSysActivityList"
+            parameterType="SysActivityVO"
+            resultMap="SysActivityVOResult">
+
+        SELECT
+        a.activity_id,
+        a.activity_name,
+        a.activity_type,
+        a.credit_value,
+        a.creator_id,
+        u.nick_name,
+        a.description,
+        a.enroll_start,
+        a.enroll_end,
+        a.activity_time,
+        a.activity_end,
+        a.location,
+        a.max_people,
+        a.enrolled_count,
+        a.status,
+        a.image_path,
+        a.create_time,
+        a.update_time,
+        a.audit_reason,
+        a.auditor_id,
+        a.credit_settled
+        FROM sys_activity a
+        LEFT JOIN sys_user u ON a.creator_id = u.user_id
+
+        <where>
+            <if test="activityId != null">
+                AND a.activity_id = #{activityId}
+            </if>
+
+            <if test="activityName != null and activityName != ''">
+                AND a.activity_name LIKE CONCAT('%', #{activityName}, '%')
+            </if>
+
+            <if test="activityType != null">
+                AND a.activity_type = #{activityType}
+            </if>
+
+            <if test="creditValue != null">
+                AND a.credit_value = #{creditValue}
+            </if>
+
+            <if test="creatorId != null">
+                AND a.creator_id = #{creatorId}
+            </if>
+
+            <if test="nickName != null and nickName != ''">
+                AND u.nick_name LIKE CONCAT('%', #{nickName}, '%')
+            </if>
+
+            <if test="description != null and description != ''">
+                AND a.description = #{description}
+            </if>
+
+            <if test="enrollStart != null">
+                AND a.enroll_start &gt;= #{enrollStart}
+            </if>
+
+            <if test="enrollEnd != null">
+                AND a.enroll_end &lt;= #{enrollEnd}
+            </if>
+
+            <if test="activityTime != null">
+                AND a.activity_time &lt;= #{activityTime}
+            </if>
+
+            <if test="activityEnd != null">
+                AND a.activity_end &lt;= #{activityEnd}
+            </if>
+
+            <if test="location != null and location != ''">
+                AND a.location = #{location}
+            </if>
+
+            <if test="maxPeople != null">
+                AND a.max_people = #{maxPeople}
+            </if>
+
+            <if test="enrolledCount != null">
+                AND a.enrolled_count = #{enrolledCount}
+            </if>
+
+            <if test="status != null">
+                AND a.status = #{status}
+            </if>
+
+            <if test="imagePath != null and imagePath != ''">
+                AND a.image_path = #{imagePath}
+            </if>
+
+            <if test="createTime != null">
+                AND a.create_time &gt;= #{createTime}
+            </if>
+        </where>
+
+    </select>
+
+    
+    <select id="selectSysActivityByActivityId" parameterType="Long" resultMap="SysActivityResult">
+        <include refid="selectSysActivityVo"/>
+        where activity_id = #{activityId}
+    </select>
+
+    <insert id="insertSysActivity" parameterType="SysActivity" useGeneratedKeys="true" keyProperty="activityId">
+        insert into sys_activity
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="activityName != null and activityName != ''">activity_name,</if>
+            <if test="activityType != null">activity_type,</if>
+            <if test="creditValue != null">credit_value,</if>
+            <if test="creatorId != null">creator_id,</if>
+            <if test="description != null">description,</if>
+            <if test="enrollStart != null">enroll_start,</if>
+            <if test="enrollEnd != null">enroll_end,</if>
+            <if test="activityTime != null">activity_time,</if>
+            <if test="activityEnd != null">activity_end,</if>
+            <if test="location != null">location,</if>
+            <if test="maxPeople != null">max_people,</if>
+            <if test="enrolledCount != null">enrolled_count,</if>
+            <if test="status != null">status,</if>
+            <if test="imagePath != null">image_path,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="auditReason != null">audit_reason,</if>
+            <if test="auditorId != null">auditor_id,</if>
+            <if test="creditSettled != null">credit_settled,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="activityName != null and activityName != ''">#{activityName},</if>
+            <if test="activityType != null">#{activityType},</if>
+            <if test="creditValue != null">#{creditValue},</if>
+            <if test="creatorId != null">#{creatorId},</if>
+            <if test="description != null">#{description},</if>
+            <if test="enrollStart != null">#{enrollStart},</if>
+            <if test="enrollEnd != null">#{enrollEnd},</if>
+            <if test="activityTime != null">#{activityTime},</if>
+            <if test="activityEnd != null">#{activityEnd},</if>
+            <if test="location != null">#{location},</if>
+            <if test="maxPeople != null">#{maxPeople},</if>
+            <if test="enrolledCount != null">#{enrolledCount},</if>
+            <if test="status != null">#{status},</if>
+            <if test="imagePath != null">#{imagePath},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="auditReason != null">#{auditReason},</if>
+            <if test="auditorId != null">#{auditorId},</if>
+            <if test="creditSettled != null">#{creditSettled},</if>
+        </trim>
+    </insert>
+
+    <update id="updateSysActivity" parameterType="SysActivity">
+        update sys_activity
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="activityName != null and activityName != ''">activity_name = #{activityName},</if>
+            <if test="activityType != null">activity_type = #{activityType},</if>
+            <if test="creditValue != null">credit_value = #{creditValue},</if>
+            <if test="creatorId != null">creator_id = #{creatorId},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="enrollStart != null">enroll_start = #{enrollStart},</if>
+            <if test="enrollEnd != null">enroll_end = #{enrollEnd},</if>
+            <if test="activityTime != null">activity_time = #{activityTime},</if>
+            <if test="activityEnd != null">activity_end = #{activityEnd},</if>
+            <if test="location != null">location = #{location},</if>
+            <if test="maxPeople != null">max_people = #{maxPeople},</if>
+            <if test="enrolledCount != null">enrolled_count = #{enrolledCount},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="imagePath != null">image_path = #{imagePath},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="auditReason != null">audit_reason = #{auditReason},</if>
+            <if test="auditorId != null">auditor_id = #{auditorId},</if>
+            <if test="creditSettled != null">credit_settled = #{creditSettled}</if>
+        </trim>
+        where activity_id = #{activityId}
+    </update>
+
+    <delete id="deleteSysActivityByActivityId" parameterType="Long">
+        delete from sys_activity where activity_id = #{activityId}
+    </delete>
+
+    <delete id="deleteSysActivityByActivityIds" parameterType="String">
+        delete from sys_activity where activity_id in 
+        <foreach item="activityId" collection="array" open="(" separator="," close=")">
+            #{activityId}
+        </foreach>
+    </delete>
+
+    <select id="selectMyEnrollActivityList"
+            parameterType="SysActivityEnrollVO"
+            resultMap="SysActivityEnrollResult">
+
+        SELECT
+        a.activity_id,
+        a.activity_name,
+        a.activity_type,
+        a.credit_value,
+
+        -- 发起人昵称（替代 creator_id）
+        u.nick_name,
+
+        a.description,
+        a.enroll_start,
+        a.enroll_end,
+        a.activity_time,
+        a.activity_end,
+        a.location,
+        a.max_people,
+        a.enrolled_count,
+        a.status,
+        a.image_path,
+        a.create_time,
+        a.update_time,
+
+        e.enroll_id,
+        e.participation_status
+
+        FROM sys_activity a
+        INNER JOIN sys_activity_enroll e
+        ON a.activity_id = e.activity_id
+
+        LEFT JOIN sys_user u
+        ON a.creator_id = u.user_id
+
+        <where>
+            -- 当前登录用户
+            e.user_id = #{userId}
+
+            <!-- 活动名称 -->
+            <if test="activityName != null and activityName != ''">
+                AND a.activity_name LIKE CONCAT('%', #{activityName}, '%')
+            </if>
+
+            <!-- 活动类型 -->
+            <if test="activityType != null and activityType != ''">
+                AND a.activity_type = #{activityType}
+            </if>
+
+            <!-- 活动状态 -->
+            <if test="status != null and status != ''">
+                AND a.status = #{status}
+            </if>
+
+            <!-- 参加状态 -->
+            <if test="participationStatus != null and participationStatus != ''">
+                AND e.participation_status = #{participationStatus}
+            </if>
+
+            <!-- 发起人昵称 -->
+            <if test="nickName != null and nickName != ''">
+                AND u.nick_name LIKE CONCAT('%', #{nickName}, '%')
+            </if>
+        </where>
+
+        ORDER BY e.enroll_time DESC
+    </select>
+
+
+    <update id="increaseEnrolledCount">
+        update sys_activity
+        set enrolled_count = enrolled_count + 1
+        where activity_id = #{activityId}
+    </update>
+
+    <update id="decreaseEnrolledCount">
+        update sys_activity
+        set enrolled_count = enrolled_count - 1
+        where activity_id = #{activityId}
+    </update>
+
+    <select id="selectActivityDetailInfo" parameterType="Long" resultMap="SysActivityVOResult">
+    SELECT
+    a.activity_id,
+    a.activity_name,
+    a.activity_type,
+    a.credit_value,
+    a.creator_id,
+    u.nick_name,
+    a.description,
+    a.enroll_start,
+    a.enroll_end,
+    a.activity_time,
+    a.activity_end,
+    a.location,
+    a.max_people,
+    a.enrolled_count,
+    a.status,
+    a.image_path,
+    a.create_time,
+    a.update_time,
+    a.audit_reason,
+    a.auditor_id
+    FROM sys_activity a
+    LEFT JOIN sys_user u
+    ON a.creator_id = u.user_id
+    WHERE a.activity_id = #{activityId}
+    </select>
+
+    <update id="setActivityCreditSettled">
+        UPDATE sys_activity
+        SET credit_settled = 1,
+            update_time = NOW()
+        WHERE activity_id = #{activityId};
+    </update>
+</mapper>

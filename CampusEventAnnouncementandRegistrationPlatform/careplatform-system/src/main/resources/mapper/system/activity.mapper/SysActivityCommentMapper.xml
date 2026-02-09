@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.careplatform.platform.activity.mapper.SysActivityCommentMapper">
+    
+    <resultMap type="SysActivityComment" id="SysActivityCommentResult">
+        <result property="commentId"    column="comment_id"    />
+        <result property="activityId"    column="activity_id"    />
+        <result property="userId"    column="user_id"    />
+        <result property="content"    column="content"    />
+        <result property="commentTime"    column="comment_time"    />
+    </resultMap>
+
+    <sql id="selectSysActivityCommentVo">
+        select comment_id, activity_id, user_id, content, comment_time from sys_activity_comment
+    </sql>
+
+    <select id="selectSysActivityCommentList" parameterType="SysActivityComment" resultMap="SysActivityCommentResult">
+        <include refid="selectSysActivityCommentVo"/>
+        <where>  
+            <if test="activityId != null "> and activity_id = #{activityId}</if>
+            <if test="userId != null "> and user_id = #{userId}</if>
+            <if test="content != null  and content != ''"> and content like concat('%', #{content}, '%')</if>
+            <if test="commentTime != null "> and comment_time = #{commentTime}</if>
+        </where>
+    </select>
+    
+    <select id="selectSysActivityCommentByCommentId" parameterType="Long" resultMap="SysActivityCommentResult">
+        <include refid="selectSysActivityCommentVo"/>
+        where comment_id = #{commentId}
+    </select>
+
+    <insert id="insertSysActivityComment" parameterType="SysActivityComment" useGeneratedKeys="true" keyProperty="commentId">
+        insert into sys_activity_comment
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="activityId != null">activity_id,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="content != null and content != ''">content,</if>
+            <if test="commentTime != null">comment_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="activityId != null">#{activityId},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="content != null and content != ''">#{content},</if>
+            <if test="commentTime != null">#{commentTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateSysActivityComment" parameterType="SysActivityComment">
+        update sys_activity_comment
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="activityId != null">activity_id = #{activityId},</if>
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="content != null and content != ''">content = #{content},</if>
+            <if test="commentTime != null">comment_time = #{commentTime},</if>
+        </trim>
+        where comment_id = #{commentId}
+    </update>
+
+    <delete id="deleteSysActivityCommentByCommentId" parameterType="Long">
+        delete from sys_activity_comment where comment_id = #{commentId}
+    </delete>
+
+    <delete id="deleteSysActivityCommentByCommentIds" parameterType="String">
+        delete from sys_activity_comment where comment_id in 
+        <foreach item="commentId" collection="array" open="(" separator="," close=")">
+            #{commentId}
+        </foreach>
+    </delete>
+</mapper>

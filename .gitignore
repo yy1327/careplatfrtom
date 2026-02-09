@@ -1,0 +1,31 @@
+# Java / Maven
+/target/
+*.log
+*.class
+*.jar
+*.war
+.settings/
+/.idea/
+*.iml
+
+# Node
+/node_modules/
+/dist/
+/build/
+
+# IntelliJ
+/.idea/
+/*.iml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# VSCode
+/.vscode/
+
+# misc
+.env
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*

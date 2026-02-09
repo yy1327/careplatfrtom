@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.careplatform.platform.activity.mapper.SysActivityEnrollMapper">
+    
+    <resultMap type="SysActivityEnroll" id="SysActivityEnrollResult">
+        <result property="enrollId"    column="enroll_id"    />
+        <result property="activityId"    column="activity_id"    />
+        <result property="userId"    column="user_id"    />
+        <result property="participationStatus"  column="participation_status"   />
+        <result property="enrollTime"    column="enroll_time"    />
+    </resultMap>
+
+    <resultMap type="SelectActivityEnrollStatusVO" id="SelectActivityEnrollStatusVOResult">
+        <result property="studentNo"    column="student_no" />
+        <result property="nickName"     column="nick_name"  />
+        <result property="participationStatus"      column="participation_status"    />
+        <result property="enrollId"     column="enroll_id"  />
+    </resultMap>
+
+    <resultMap type="SysCancelEnroll" id="SysCancelEnrollResult">
+        <result property="enrollId" column="enroll_id"  />
+        <result property="activityId" column="activity_id" />
+        <result property="status" column="status"   />
+    </resultMap>
+
+    <sql id="selectSysActivityEnrollVo">
+        select enroll_id, activity_id, user_id, participation_status, enroll_time from sys_activity_enroll
+    </sql>
+
+    <select id="selectSysActivityEnrollList" parameterType="SysActivityEnroll" resultMap="SysActivityEnrollResult">
+        <include refid="selectSysActivityEnrollVo"/>
+        <where>  
+            <if test="activityId != null "> and activity_id = #{activityId}</if>
+            <if test="userId != null "> and user_id = #{userId}</if>
+            <if test="enrollTime != null "> and enroll_time = #{enrollTime}</if>
+        </where>
+    </select>
+    
+    <select id="selectSysActivityEnrollByEnrollId" parameterType="Long" resultMap="SysActivityEnrollResult">
+        <include refid="selectSysActivityEnrollVo"/>
+        where enroll_id = #{enrollId}
+    </select>
+
+    <insert id="insertSysActivityEnroll" parameterType="SysActivityEnroll" useGeneratedKeys="true" keyProperty="enrollId">
+        insert into sys_activity_enroll
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="activityId != null">activity_id,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="enrollTime != null">enroll_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="activityId != null">#{activityId},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="enrollTime != null">#{enrollTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateSysActivityEnroll" parameterType="SysActivityEnroll">
+        update sys_activity_enroll
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="activityId != null">activity_id = #{activityId},</if>
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="enrollTime != null">enroll_time = #{enrollTime},</if>
+        </trim>
+        where enroll_id = #{enrollId}
+    </update>
+
+    <delete id="deleteSysActivityEnrollByEnrollId" parameterType="Long">
+        delete from sys_activity_enroll where enroll_id = #{enrollId}
+    </delete>
+
+    <delete id="deleteSysActivityEnrollByEnrollIds" parameterType="String">
+        delete from sys_activity_enroll where enroll_id in 
+        <foreach item="enrollId" collection="array" open="(" separator="," close=")">
+            #{enrollId}
+        </foreach>
+    </delete>
+
+    <select id="selectEnrollCount" resultType="Integer">
+        select count(1) from sys_activity_enroll where activity_id = #{activityId} and user_id = #{userId}
+    </select>
+
+    <update id="signEnroll" parameterType="Long">
+        update sys_activity_enroll
+        set
+            participation_status = 1
+        where enroll_id = #{enrollId}
+    </update>
+
+    <update id="unSignEnroll" parameterType="Long">
+        update sys_activity_enroll
+        set
+            participation_status = 2
+        where enroll_id = #{enrollId}
+    </update>
+
+    <select id="selectActivityEnrollStatus" parameterType="Integer" resultMap="SelectActivityEnrollStatusVOResult">
+        SELECT
+            u.nick_name,
+            s.student_no,
+            e.participation_status,
+            e.enroll_id
+        FROM
+            sys_activity_enroll e
+                LEFT JOIN
+            sys_user u ON e.user_id = u.user_id
+                LEFT JOIN
+            sys_student s ON e.user_id = s.user_id
+        WHERE
+            e.activity_id = #{activityId}
+    </select>
+
+    <select id="selectEnrollWithActivityByIds" parameterType="Integer" resultMap="SysCancelEnrollResult">
+        SELECT
+        e.enroll_id,
+        e.activity_id,
+        a.status
+        FROM sys_activity_enroll e
+        JOIN sys_activity a ON e.activity_id = a.activity_id
+        WHERE e.enroll_id IN
+        <foreach collection="array" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+
+    <update id="decreaseEnrolledCount">
+        UPDATE sys_activity
+        SET enrolled_count = enrolled_count - #{count}
+        WHERE activity_id = #{activityId}
+          AND enrolled_count &gt;= #{count}
+    </update>
+
+    <!-- 查询某活动未加分的报名信息 -->
+    <select id="selectUnAwardedEnrollByActivity"
+            parameterType="Long"
+            resultMap="SysActivityEnrollResult">
+        SELECT
+            enroll_id,
+            activity_id,
+            user_id,
+            participation_status
+        FROM sys_activity_enroll
+        WHERE activity_id = #{activityId}
+          AND credit_awarded = 0
+    </select>
+
+    <!-- 更新加分状态 -->
+    <update id="markEnrollCreditAwarded">
+        UPDATE sys_activity_enroll
+        SET credit_awarded = 1
+        WHERE enroll_id = #{enrollId}
+    </update>
+</mapper>
